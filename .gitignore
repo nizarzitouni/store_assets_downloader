@@ -1,0 +1,15 @@
+# Downloaded assets — don't commit binaries
+apps/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
