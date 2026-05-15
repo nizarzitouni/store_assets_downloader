@@ -3,8 +3,10 @@
 Usage:
     py download.py <app-store-url> [<app-store-url> ...]
     py download.py --file urls.txt
+    py download.py --ipad <app-store-url>    # also download iPad screenshots
 
 `--file` reads one URL per line; blank lines and lines starting with '#' are skipped.
+`--ipad` additionally downloads iPad screenshots (saved as ipad_screenshot_NN.jpg).
 """
 from __future__ import annotations
 
@@ -99,7 +101,7 @@ def write_info_md(app: dict, folder: Path, source_url: str) -> None:
     (folder / "info.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def process_one(url: str) -> bool:
+def process_one(url: str, include_ipad: bool = False) -> bool:
     try:
         country, app_id = parse_app_id(url)
     except ValueError as e:
@@ -130,13 +132,26 @@ def process_one(url: str) -> bool:
             print(f"  ! screenshot {i} hires failed ({e}); falling back to thumbnail")
             download(s, folder / f"screenshot_{i:02d}.jpg")
 
+    ipad_shots = app.get("ipadScreenshotUrls") or [] if include_ipad else []
+    for i, s in enumerate(ipad_shots, 1):
+        hires = hires_screenshot_url(s)
+        try:
+            download(hires, folder / f"ipad_screenshot_{i:02d}.jpg")
+        except Exception as e:
+            print(f"  ! ipad screenshot {i} hires failed ({e}); falling back to thumbnail")
+            download(s, folder / f"ipad_screenshot_{i:02d}.jpg")
+
     write_info_md(app, folder, url)
-    print(f"Done: {len(shots)} screenshots.")
+    summary = f"{len(shots)} iPhone screenshots"
+    if include_ipad:
+        summary += f", {len(ipad_shots)} iPad screenshots"
+    print(f"Done: {summary}.")
     return True
 
 
-def collect_urls(args: list[str]) -> list[str]:
+def parse_args(args: list[str]) -> tuple[list[str], bool]:
     urls: list[str] = []
+    include_ipad = False
     i = 0
     while i < len(args):
         a = args[i]
@@ -149,24 +164,27 @@ def collect_urls(args: list[str]) -> list[str]:
                 if line and not line.startswith("#"):
                     urls.append(line)
             i += 2
+        elif a == "--ipad":
+            include_ipad = True
+            i += 1
         else:
             urls.append(a)
             i += 1
-    return urls
+    return urls, include_ipad
 
 
 def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__)
         return 1
-    urls = collect_urls(sys.argv[1:])
+    urls, include_ipad = parse_args(sys.argv[1:])
     if not urls:
         print("No URLs provided.")
         return 1
     ok = fail = 0
     for u in urls:
         try:
-            if process_one(u):
+            if process_one(u, include_ipad=include_ipad):
                 ok += 1
             else:
                 fail += 1

@@ -31,6 +31,13 @@ Batch from a file (one URL per line, `#` for comments):
 py download.py --file urls.txt
 ```
 
+Include iPad screenshots too (saved as `ipad_screenshot_NN.jpg`):
+
+```
+py download.py --ipad <url>
+py download.py --ipad --file urls.txt
+```
+
 ## Output
 
 Each app gets its own folder under `apps/<App Name>/`:
@@ -59,7 +66,7 @@ No scraping, no auth, no API keys.
 
 ## Limitations
 
-- iPhone screenshots only (iPad screenshots are skipped).
+- iPhone screenshots by default; pass `--ipad` to also fetch iPad screenshots.
 - Preview videos (the autoplay clips on app pages) are not downloaded — they
   are served as HLS and require `ffmpeg`.
 - Apple's metadata is per-country; the script uses the country code from the
