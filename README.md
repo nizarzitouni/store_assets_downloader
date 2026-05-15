@@ -1,4 +1,4 @@
-# store-assets-downloader
+# app-store-screenshots-downloader
 
 Small Python script that takes an Apple App Store URL and downloads the app's
 screenshots and icon into a folder, along with an `info.md` containing the
